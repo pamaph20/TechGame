@@ -21,6 +21,33 @@
         width: 400px;
         text-align: center;
         box-shadow: 0 0 20px #00ff9c;
+        display: none; /* hidden initially */
+    }
+
+    .boot-screen {
+        text-align: center;
+        color: #00ff9c;
+        width: 500px;
+    }
+
+    .loading-bar {
+        width: 100%;
+        height: 10px;
+        border: 1px solid #00ff9c;
+        margin-top: 20px;
+        position: relative;
+    }
+
+    .loading-fill {
+        height: 100%;
+        width: 0%;
+        background: #00ff9c;
+        animation: load 3s linear forwards;
+    }
+
+    @keyframes load {
+        from { width: 0%; }
+        to { width: 100%; }
     }
 
     input {
@@ -77,11 +104,23 @@
 </head>
 <body>
 
+<!-- BOOT SCREEN -->
+<div class="boot-screen" id="boot">
+    <h2>Initializing Secure System...</h2>
+    <div class="loading-bar">
+        <div class="loading-fill"></div>
+    </div>
+    <p id="bootText" style="margin-top:20px;"></p>
+</div>
+
+<!-- MAIN TERMINAL -->
 <div class="terminal" id="terminal">
     <h2>SECURE SYSTEM</h2>
-    <p>ENTER Full MASTER PASSWORD</p>
-    <p>I sit where hands come to speak without a voice.
-Beneath my weight, something waits.</p>
+    <p>ENTER FULL MASTER PASSWORD</p>
+    <p>
+        I sit where hands come to speak without a voice.<br>
+        Beneath my weight, something waits.
+    </p>
 
     <div class="timer" id="timer">Time Remaining: 20:00</div>
 
@@ -93,22 +132,40 @@ Beneath my weight, something waits.</p>
 </div>
 
 <script>
+    const alertText = "ALERT: Server room requires password prior to full meltdown...";
+    let index = 0;
+
+    function typeWriter() {
+        if (index < alertText.length) {
+            document.getElementById("bootText").innerHTML += alertText.charAt(index);
+            index++;
+            setTimeout(typeWriter, 40);
+        } else {
+            setTimeout(showTerminal, 1000);
+        }
+    }
+
+    function showTerminal() {
+        document.getElementById("boot").style.display = "none";
+        document.getElementById("terminal").style.display = "block";
+    }
+
+    // Start typing after loading bar finishes
+    setTimeout(typeWriter, 3000);
+
     const correctPassword = "SERVER404CLOUDROOTLOGIN";
     let attempts = 0;
 
-    // ⏳ TIMER (20 minutes)
-    let timeLeft = 20 * 60; // seconds
-
+    // ⏳ TIMER
+    let timeLeft = 20 * 60;
     const timerElement = document.getElementById("timer");
 
     const countdown = setInterval(() => {
         let minutes = Math.floor(timeLeft / 60);
         let seconds = timeLeft % 60;
-
         seconds = seconds < 10 ? "0" + seconds : seconds;
 
         timerElement.innerText = `Time Remaining: ${minutes}:${seconds}`;
-
         timeLeft--;
 
         if (timeLeft < 0) {
@@ -120,7 +177,7 @@ Beneath my weight, something waits.</p>
     function shutdownSystem() {
         document.body.innerHTML = `
             <div style="text-align:center; color:red; font-family:Courier New;">
-                <h1>⚠ SERVER ROOM SHUTDOWN ⚠</h1>
+                <h1>SERVER ROOM SHUTDOWN</h1>
                 <p>Time has expired.</p>
                 <p>All systems are now offline.</p>
             </div>
@@ -143,7 +200,7 @@ Beneath my weight, something waits.</p>
             setTimeout(() => {
                 document.body.innerHTML = `
                     <div style="text-align:center; color:#00ff9c; font-family:Courier New;">
-                        <h1>🔓 SYSTEM UNLOCKED</h1>
+                        <h1>SYSTEM UNLOCKED</h1>
                         <p>You Escaped!</p>
                     </div>
                 `;
@@ -155,7 +212,6 @@ Beneath my weight, something waits.</p>
         }
     }
 
-    // Enter key support
     document.getElementById("password").addEventListener("keypress", function(e) {
         if (e.key === "Enter") {
             checkPassword();
