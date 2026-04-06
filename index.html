@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Secure System Access</title>
+<style>
+    body {
+        background-color: black;
+        color: #00ff9c;
+        font-family: "Courier New", monospace;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .terminal {
+        border: 2px solid #00ff9c;
+        padding: 30px;
+        width: 400px;
+        text-align: center;
+        box-shadow: 0 0 20px #00ff9c;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 15px;
+        background: black;
+        border: 1px solid #00ff9c;
+        color: #00ff9c;
+        font-family: inherit;
+        text-align: center;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: black;
+        border: 1px solid #00ff9c;
+        color: #00ff9c;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #00ff9c;
+        color: black;
+    }
+
+    .message {
+        margin-top: 20px;
+        min-height: 40px;
+    }
+
+    .error {
+        color: red;
+    }
+
+    .success {
+        color: #00ff9c;
+        font-weight: bold;
+    }
+
+    .attempts {
+        margin-top: 10px;
+        font-size: 12px;
+        opacity: 0.7;
+    }
+
+    .timer {
+        margin-top: 10px;
+        font-size: 18px;
+        color: #ff5555;
+    }
+</style>
+</head>
+<body>
+
+<div class="terminal" id="terminal">
+    <h2>SECURE SYSTEM</h2>
+    <p>ENTER Full MASTER PASSWORD</p>
+    <p>I sit where hands come to speak without a voice.
+Beneath my weight, something waits.</p>
+
+    <div class="timer" id="timer">Time Remaining: 20:00</div>
+
+    <input type="text" id="password" placeholder="Enter Password">
+    <button onclick="checkPassword()">LOGIN</button>
+
+    <div class="message" id="message"></div>
+    <div class="attempts" id="attempts">Attempts: 0</div>
+</div>
+
+<script>
+    const correctPassword = "SERVER404CLOUDROOTLOGIN";
+    let attempts = 0;
+
+    // ⏳ TIMER (20 minutes)
+    let timeLeft = 20 * 60; // seconds
+
+    const timerElement = document.getElementById("timer");
+
+    const countdown = setInterval(() => {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+        timerElement.innerText = `Time Remaining: ${minutes}:${seconds}`;
+
+        timeLeft--;
+
+        if (timeLeft < 0) {
+            clearInterval(countdown);
+            shutdownSystem();
+        }
+    }, 1000);
+
+    function shutdownSystem() {
+        document.body.innerHTML = `
+            <div style="text-align:center; color:red; font-family:Courier New;">
+                <h1>⚠ SERVER ROOM SHUTDOWN ⚠</h1>
+                <p>Time has expired.</p>
+                <p>All systems are now offline.</p>
+            </div>
+        `;
+    }
+
+    function checkPassword() {
+        const input = document.getElementById("password").value.toUpperCase();
+        const message = document.getElementById("message");
+
+        attempts++;
+        document.getElementById("attempts").innerText = "Attempts: " + attempts;
+
+        if (input === correctPassword) {
+            clearInterval(countdown);
+
+            message.innerHTML = "ACCESS GRANTED";
+            message.className = "message success";
+
+            setTimeout(() => {
+                document.body.innerHTML = `
+                    <div style="text-align:center; color:#00ff9c; font-family:Courier New;">
+                        <h1>🔓 SYSTEM UNLOCKED</h1>
+                        <p>You Escaped!</p>
+                    </div>
+                `;
+            }, 1500);
+
+        } else {
+            message.innerHTML = "ACCESS DENIED";
+            message.className = "message error";
+        }
+    }
+
+    // Enter key support
+    document.getElementById("password").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            checkPassword();
+        }
+    });
+</script>
+
+</body>
+</html>
